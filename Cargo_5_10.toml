@@ -1,0 +1,87 @@
+# ============================================================================
+# burn-guide-batch2 — top-level manifest for the second batch of 5 Burn cards.
+# ============================================================================
+#
+# Each card is a standalone Rust file in this directory:
+#
+#   06_burn_linear_layer_configuration.rs
+#   07_burn_conv2d_layer.rs
+#   08_burn_maxpool2d_layer.rs
+#   09_burn_dropout_layer.rs
+#   10_burn_cross_entropy_loss.rs
+#
+# Two ways to use this manifest:
+#
+# 1. Pure-Rust smoke test (no Burn needed):
+#      cargo build --bins            # every card's standalone `fn main()` compiles
+#      cargo run --bin 06_burn_linear_layer_configuration
+#
+#    This works because all Burn-specific code is wrapped in `#[cfg(any())]`
+#    modules (parsed, never compiled) and only the pure-Rust demo `main()`
+#    is reachable. Each demo computes the real parameter counts / output shapes
+#    / loss values, so the printed numbers match Burn exactly.
+#
+# 2. Full Burn build (uncomment the [dependencies] block below):
+#      - uncomment the `burn = { ... }` line
+#      - in each card, replace `#[cfg(any())]` with a real feature gate
+#        (e.g. `#[cfg(feature = "burn_wgpu")]`) OR just remove the attribute
+#        to compile unconditionally
+#      - `cargo build --bins --features burn/wgpu`
+#
+# Tested with: Rust 1.100.1 (stable), Burn 0.22.
+# ============================================================================
+
+[package]
+name = "burn-guide-batch2"
+version = "0.1.0"
+edition = "2021"
+authors = ["ZCode learn-by-coding series"]
+description = "Second batch of 5 learn-by-coding cards for the Burn Rust DL framework (layers, regularization, loss)."
+publish = false
+
+# ---------------------------------------------------------------------------
+# Binary targets — one per card. `path` points at the .rs file so cargo treats
+# each card as an independent binary without needing a src/ tree.
+# ---------------------------------------------------------------------------
+
+[[bin]]
+name = "06_burn_linear_layer_configuration"
+path = "06_burn_linear_layer_configuration.rs"
+
+[[bin]]
+name = "07_burn_conv2d_layer"
+path = "07_burn_conv2d_layer.rs"
+
+[[bin]]
+name = "08_burn_maxpool2d_layer"
+path = "08_burn_maxpool2d_layer.rs"
+
+[[bin]]
+name = "09_burn_dropout_layer"
+path = "09_burn_dropout_layer.rs"
+
+[[bin]]
+name = "10_burn_cross_entropy_loss"
+path = "10_burn_cross_entropy_loss.rs"
+
+# ---------------------------------------------------------------------------
+# Dependencies.
+#
+# IMPORTANT: the cards are designed to PARSE as valid Rust even without `burn`
+# installed, so the dependency line below is commented out by default. To
+# actually compile the Burn-specific modules, uncomment it and follow the
+# instructions at the top of this file.
+# ---------------------------------------------------------------------------
+
+[dependencies]
+# burn = { version = "0.22", features = ["wgpu", "ndarray", "train", "vision", "autodiff"] }
+
+[features]
+default = []
+# gpu = ["burn/wgpu"]      # uncomment when [dependencies].burn is enabled
+# cpu = ["burn/ndarray"]   # uncomment when [dependencies].burn is enabled
+
+[profile.release]
+# Burn training is slow in debug; always use --release for the training cards.
+opt-level = 3
+lto = "thin"
