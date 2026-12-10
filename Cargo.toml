@@ -1,0 +1,91 @@
+# ============================================================================
+# burn-guide — top-level manifest for the 5 learn-by-coding Burn cards.
+# ============================================================================
+#
+# Each card is a standalone Rust file in this directory:
+#
+#   01_burn_installation_via_cargo.rs
+#   02_burn_basic_workflow_guide_mnist_cnn.rs
+#   03_burn_mnist_training_with_learner.rs
+#   04_burn_custom_training_loop.rs
+#   05_burn_module_derive.rs
+#
+# Two ways to use this manifest:
+#
+# 1. Pure-Rust smoke test (no Burn needed):
+#      cargo build --bins            # every card's standalone `fn main()` compiles
+#      cargo run --bin 01_burn_installation_via_cargo
+#
+#    This works because all Burn-specific code is wrapped in `#[cfg(any())]`
+#    modules (parsed, never compiled) and only the pure-Rust demo `main()`
+#    is reachable.
+#
+# 2. Full Burn build (uncomment the [dependencies] block below):
+#      - uncomment the `burn = { ... }` line
+#      - in each card, replace `#[cfg(any())]` with a real feature gate
+#        (e.g. `#[cfg(feature = "burn_wgpu")]`) OR just remove the attribute
+#        to compile unconditionally
+#      - `cargo build --bins --features burn/wgpu`
+#
+# Tested with: Rust 1.100.1 (stable), Burn 0.22.
+# ============================================================================
+
+[package]
+name = "burn-guide"
+version = "0.1.0"
+edition = "2021"
+authors = ["ZCode learn-by-coding series"]
+description = "Five learn-by-coding documentation cards for the Burn Rust DL framework."
+publish = false
+
+# ---------------------------------------------------------------------------
+# Binary targets — one per card. `path` points at the .rs file so cargo treats
+# each card as an independent binary without needing a src/ tree.
+# ---------------------------------------------------------------------------
+
+[[bin]]
+name = "01_burn_installation_via_cargo"
+path = "01_burn_installation_via_cargo.rs"
+
+[[bin]]
+name = "02_burn_basic_workflow_guide_mnist_cnn"
+path = "02_burn_basic_workflow_guide_mnist_cnn.rs"
+
+[[bin]]
+name = "03_burn_mnist_training_with_learner"
+path = "03_burn_mnist_training_with_learner.rs"
+
+[[bin]]
+name = "04_burn_custom_training_loop"
+path = "04_burn_custom_training_loop.rs"
+
+[[bin]]
+name = "05_burn_module_derive"
+path = "05_burn_module_derive.rs"
+
+# ---------------------------------------------------------------------------
+# Dependencies.
+#
+# IMPORTANT: the cards are designed to PARSE as valid Rust even without `burn`
+# installed, so the dependency line below is commented out by default. To
+# actually compile the Burn-specific modules, uncomment it and follow the
+# instructions at the top of this file.
+# ---------------------------------------------------------------------------
+
+[dependencies]
+# burn = { version = "0.22", features = ["wgpu", "ndarray", "train", "vision", "autodiff"] }
+
+# ---------------------------------------------------------------------------
+# Optional: custom cargo features that map to Burn backends, used by Card 01's
+# step_4 and the medium exercise. Enable with `--features gpu` / `--features cpu`.
+# ---------------------------------------------------------------------------
+
+[features]
+default = []
+# gpu = ["burn/wgpu"]      # uncomment when [dependencies].burn is enabled
+# cpu = ["burn/ndarray"]   # uncomment when [dependencies].burn is enabled
+
+[profile.release]
+# Burn training is slow in debug; always use --release for the training cards.
+opt-level = 3
+lto = "thin"
